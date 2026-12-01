@@ -1,6 +1,12 @@
-Lote: LOTE-742
-Producto: Leche entera
-Proveedor: Gloria
-Fecha: 15/10/2026
-Motivo: D
-Cantidad: 45KG
+MERMA {
+  CODIGO P0012
+  PRODUCTO "Harina de trigo"
+  LOTE L2045
+  CANTIDAD 12
+  UNIDAD kg
+  CAUSA "rotura de empaque"
+  FECHA_INCIDENTE 10/11/2026
+  FECHA_REGISTRO 11/11/2026
+  RESPONSABLE OP015
+  SI CANTIDAD > 10 kg ENTONCES REQUIERE_AUTORIZACION
+}
