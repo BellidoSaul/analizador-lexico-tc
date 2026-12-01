@@ -82,7 +82,7 @@ st.header("B) Proceso interno")
 t_lex, t_sin, t_sem, t_tra = st.tabs(["3.1 Análisis léxico", "3.2 Análisis sintáctico", "3.3 Análisis semántico", "Traducción"])
 
 with t_lex:
-    st.subheader("Lexemas y tokens de la ficha")
+    st.subheader("Secuencia de tokens reconocidos (salida del analizador léxico)")
     if r["tokens"]:
         st.dataframe(pd.DataFrame([{"Línea": t["línea"], "Columna": t["columna"], "Lexema": t["lexema"], "Token": t["token"],
                                     "Campo (códigos)": t["campo"], "Recorrido del AFD": " → ".join(t["camino"])}
@@ -91,21 +91,48 @@ with t_lex:
         st.info("No hay lexemas válidos para mostrar.")
 
     st.subheader("Tokens (agrupadores) y lexemas")
-    agrupados = {}
-    for t, c, er, ej, _, _ in automatas():
-        if t not in agrupados:
-            agrupados[t] = {"Token (agrupador)": t, "Campos / lexemas que agrupa": [], "Ejemplos reales": []}
-        agrupados[t]["Campos / lexemas que agrupa"].append(c)
-        agrupados[t]["Ejemplos reales"].append(ej)
     st.dataframe(pd.DataFrame([
         {
-            "Token (agrupador)": d["Token (agrupador)"],
-            "Campos / lexemas que agrupa": ", ".join(d["Campos / lexemas que agrupa"]),
-            "Ejemplos reales": ", ".join(d["Ejemplos reales"]),
-        }
-        for d in agrupados.values()
+            "Token (agrupador)": "T_PALABRA_RESERVADA",
+            "Campos / lexemas que agrupa": ", ".join(RESERVADAS),
+            "Ejemplos reales": "MERMA, CODIGO, LOTE",
+        },
+        {
+            "Token (agrupador)": "T_CODIGO",
+            "Campos / lexemas que agrupa": "codigo_producto, lote, responsable",
+            "Ejemplos reales": "P0012, L2045, OP015",
+        },
+        {
+            "Token (agrupador)": "T_CADENA",
+            "Campos / lexemas que agrupa": "producto, causa",
+            "Ejemplos reales": '"Harina de trigo", "rotura de empaque"',
+        },
+        {
+            "Token (agrupador)": "T_NUMERO",
+            "Campos / lexemas que agrupa": "cantidad, umbral de la regla",
+            "Ejemplos reales": "12, 10",
+        },
+        {
+            "Token (agrupador)": "T_UNIDAD",
+            "Campos / lexemas que agrupa": "unidad (de la cantidad y de la regla)",
+            "Ejemplos reales": "kg, g, l, ml, und",
+        },
+        {
+            "Token (agrupador)": "T_FECHA",
+            "Campos / lexemas que agrupa": "fecha_incidente, fecha_registro",
+            "Ejemplos reales": "10/11/2026, 11/11/2026",
+        },
+        {
+            "Token (agrupador)": "T_OPERADOR_REL",
+            "Campos / lexemas que agrupa": "operador relacional de la regla (>, >=)",
+            "Ejemplos reales": ">, >=",
+        },
+        {
+            "Token (agrupador)": "T_DELIMITADOR",
+            "Campos / lexemas que agrupa": "llaves de inicio y fin de ficha ({, })",
+            "Ejemplos reales": "{, }",
+        },
     ]), hide_index=True)
-    st.markdown("**Tabla de palabras reservadas:** " + ", ".join(RESERVADAS))
 
     st.subheader("Expresiones regulares por autómata (AFND / AFD)")
     st.dataframe(pd.DataFrame([{"Token": t, "Campo / lexemas": c, "Expresión regular": er, "Ejemplo real": ej}
@@ -129,7 +156,7 @@ with t_lex:
             st.markdown(f"Q = {q['Q']}  \nq0 = {q['q0']} · F = {q['F']}")
             cab, filas = tabla_afnd(a) if a.es_afnd else tabla_afd(a)
             st.dataframe(pd.DataFrame(filas, columns=cab), hide_index=True)
-            st.download_button(f"Descargar para JFLAP (.jff)", a_jff(a), f"{nombre.split(' ·')[0]}_{'AFND' if a.es_afnd else 'AFD'}.jff",
+            st.download_button("Descargar para JFLAP (.jff)", a_jff(a), f"{nombre.split(' ·')[0]}_{'AFND' if a.es_afnd else 'AFD'}.jff",
                                "application/xml", key=f"jff_{nombre}_{a.es_afnd}")
     st.caption("Las etiquetas listan los símbolos separados por comas; «otro» lleva al estado de error qe; Σ_texto = letras, tildes, ñ, "
                "dígitos y . / ( ) -.")
