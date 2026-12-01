@@ -135,8 +135,15 @@ with t_lex:
     ]), hide_index=True)
 
     st.subheader("Expresiones regulares por autómata (AFND / AFD)")
-    st.dataframe(pd.DataFrame([{"Token": t, "Campo / lexemas": c, "Expresión regular": er, "Ejemplo real": ej}
-                               for t, c, er, ej, _, _ in automatas()]), hide_index=True)
+    st.dataframe(pd.DataFrame([
+        {
+            "Token": t,
+            "Campo / lexemas": ", ".join(RESERVADAS) if t == "T_PALABRA_RESERVADA" else c,
+            "Expresión regular": er,
+            "Ejemplo real": ej,
+        }
+        for t, c, er, ej, _, _ in automatas()
+    ]), hide_index=True)
     st.caption("Nota: El token agrupador T_CODIGO utiliza 3 expresiones regulares disjuntas (una por tipo de código) "
                "para validar su prefijo y longitud exacta desde el análisis léxico.")
 
@@ -172,7 +179,7 @@ with t_sin:
                      hide_index=True)
     if r["derivacion"]:
         st.subheader("Derivación por la izquierda")
-        st.code("\n".join(f"{n:>4} ⇒ {f}" for n, f in r["derivacion"]), language="text")
+        st.code("\n\n".join(f"{n:>4} ⇒ {f}" for n, f in r["derivacion"]), language="text")
     if r["arbol"]:
         st.subheader("Árbol sintáctico")
         st.graphviz_chart(arbol_a_dot(r["arbol"]))
