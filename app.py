@@ -89,10 +89,30 @@ with t_lex:
                                    for t in r["tokens"]]), hide_index=True)
     else:
         st.info("No hay lexemas válidos para mostrar.")
-    st.subheader("Tokens (agrupadores) y expresiones regulares")
+
+    st.subheader("Tokens (agrupadores) y lexemas")
+    agrupados = {}
+    for t, c, er, ej, _, _ in automatas():
+        if t not in agrupados:
+            agrupados[t] = {"Token (agrupador)": t, "Campos / lexemas que agrupa": [], "Ejemplos reales": []}
+        agrupados[t]["Campos / lexemas que agrupa"].append(c)
+        agrupados[t]["Ejemplos reales"].append(ej)
+    st.dataframe(pd.DataFrame([
+        {
+            "Token (agrupador)": d["Token (agrupador)"],
+            "Campos / lexemas que agrupa": ", ".join(d["Campos / lexemas que agrupa"]),
+            "Ejemplos reales": ", ".join(d["Ejemplos reales"]),
+        }
+        for d in agrupados.values()
+    ]), hide_index=True)
+    st.markdown("**Tabla de palabras reservadas:** " + ", ".join(RESERVADAS))
+
+    st.subheader("Expresiones regulares por autómata (AFND / AFD)")
     st.dataframe(pd.DataFrame([{"Token": t, "Campo / lexemas": c, "Expresión regular": er, "Ejemplo real": ej}
                                for t, c, er, ej, _, _ in automatas()]), hide_index=True)
-    st.markdown("**Tabla de palabras reservadas:** " + ", ".join(RESERVADAS))
+    st.caption("Nota: El token agrupador T_CODIGO utiliza 3 expresiones regulares disjuntas (una por tipo de código) "
+               "para validar su prefijo y longitud exacta desde el análisis léxico.")
+
     st.subheader("Autómatas de cada expresión regular")
     opciones = {f"{t} · {c}": (er, ej) for t, c, er, ej, _, _ in automatas()}
     opciones["Ejemplo: palabra reservada MERMA"] = ("MERMA", "MERMA")
